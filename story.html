@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Наша история любви</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --wine-dark: #722f37;
+            --wine-medium: #9d535a;
+            --wine-light: #d4a5a5;
+            --cream: #f8f1e5;
+            --gold: #d4af37;
+            --shadow: rgba(114, 47, 55, 0.2);
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f8f1e5 0%, #f0e6d6 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Фон с сердечками */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+        }
+
+        .heart {
+            position: absolute;
+            color: var(--wine-light);
+            font-size: 24px;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Главный экран */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .title-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px var(--shadow);
+            border: 2px solid var(--wine-light);
+            max-width: 800px;
+            backdrop-filter: blur(10px);
+            transform: translateY(0);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-title {
+            font-size: 4rem;
+            color: var(--wine-dark);
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.1);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--wine-medium);
+            font-style: italic;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        /* Кнопка */
+        .start-btn {
+            background: linear-gradient(145deg, var(--wine-dark), var(--wine-medium));
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 25px var(--shadow);
+            font-family: 'Georgia', serif;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(114, 47, 55, 0.3);
+            background: linear-gradient(145deg, var(--wine-medium), var(--wine-dark));
+        }
+
+        .start-btn i {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover i {
+            transform: translateX(5px);
+        }
+
+        /* Галерея (скрыта по умолчанию) */
+        .gallery {
+            display: none;
+            min-height: 100vh;
+            padding: 80px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .story-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .story-header h2 {
+            font-size: 2.8rem;
+            color: var(--wine-dark);
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .story-header p {
+            color: var(--wine-medium);
+            font-size: 1.2rem;
+            font-style: italic;
+        }
+
+        /* Карточки с фото */
+        .story-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px var(--shadow);
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+            border: 1px solid var(--wine-light);
+        }
+
+        .story-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .photo-container {
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .story-card:hover .photo-container img {
+            transform: scale(1.05);
+        }
+
+        .photo-date {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(114, 47, 55, 0.85);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .story-content {
+            padding: 30px;
+        }
+
+        .story-content h3 {
+            color: var(--wine-dark);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .story-content p {
+            line-height: 1.8;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        /* Навигация */
+        .navigation {
+            position: fixed;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            background: var(--wine-dark);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            pointer-events: all;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px var(--shadow);
+            border: 2px solid white;
+        }
+
+        .nav-btn:hover {
+            background: var(--wine-medium);
+            transform: scale(1.1);
+        }
+
+        .nav-btn.prev {
+            transform: translateY(-50%);
+        }
+
+        .nav-btn.next {
+            transform: translateY(-50%);
+        }
+
+        /* Прогресс бар */
+        .progress-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            z-index: 101;
+            box-shadow: 0 3px 10px var(--shadow);
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--wine-light), var(--wine-dark));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Возврат на главную */
+        .back-home {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--wine-dark);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px var(--shadow);
+            transition: all 0.3s ease;
+            z-index: 102;
+            display: none;
+        }
+
+        .back-home:hover {
+            background: var(--wine-dark);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .start-btn {
+                padding: 15px 35px;
+                font-size: 1.1rem;
+            }
+            
+            .story-header h2 {
+                font-size: 2rem;
+            }
+            
+            .photo-container {
+                height: 300px;
+            }
+            
+            .navigation {
+                padding: 0 15px;
+            }
+            
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Футер */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--wine-medium);
+            font-style: italic;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-top: 1px solid var(--wine-light);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фон с сердечками -->
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <!-- Главный экран -->
+    <section class="hero" id="hero">
+        <div class="title-container">
+            <h1 class="main-title">Наша история любви</h1>
+            <p class="subtitle">Каждый момент — как глоток изысканного вина,<br>становится только лучше со временем</p>
+            <button class="start-btn" id="startBtn">
+                <span>Посмотреть историю</span>
+                <i class="fas fa-heart"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Галерея историй -->
+    <section class="gallery" id="gallery">
+        <div class="story-header">
+            <h2>Наше путешествие</h2>
+            <p>Листайте, чтобы увидеть самые важные моменты нашей любви</p>
+        </div>
+
+        <div class="story-cards-container" id="storyCards">
+            <!-- Карточки будут добавляться через JavaScript -->
+        </div>
+
+        <div class="footer">
+            <p>С любовью создано ❤️ • Навсегда в моем сердце</p>
+        </div>
+    </section>
+
+    <!-- Навигация -->
+    <div class="navigation">
+        <div class="nav-btn prev" id="prevBtn">
+            <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="nav-btn next" id="nextBtn">
+            <i class="fas fa-chevron-right"></i>
+        </div>
+    </div>
+
+    <!-- Прогресс бар -->
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Кнопка возврата -->
+    <div class="back-home" id="backHome">
+        <i class="fas fa-home"></i>
+    </div>
+
+    <script>
+        // Данные для истории (замените на свои!)
+        const loveStory = [
+            {
+                date: "14 Февраля 2023",
+                title: "Наше первое свидание",
+                description: "Помню, как волновался, выбирая цветы. Мы говорили до самого утра, не замечая, как летит время. Твоя улыбка покорила меня с первой секунды.",
+                image: "https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "8 Марта 2023",
+                title: "Первая поездка вместе",
+                description: "Небольшой городок у моря. Мы заблудились, смеялись, нашли уютную кофейню. Ты сказала, что это был лучший день весны.",
+                image: "https://images.unsplash.com/photo-1539635278303-d4002c07eae3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "20 Мая 2023",
+                title: "Знакомство с родителями",
+                description: "Я так нервничал! Но твоя семья приняла меня так тепло. Помню, как твоя мама готовила наш любимый пирог.",
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "15 Июля 2023",
+                title: "Наш первый рассвет",
+                description: "Мы не спали всю ночь, разговаривали на берегу озера. Когда взошло солнце, ты положила голову мне на плечо. В тот момент я понял — это навсегда.",
+                image: "https://images.unsplash.com/photo-1534088568595-a066f410bcda?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "3 Октября 2023",
+                title: "Неожиданный сюрприз",
+                description: "Ты подготовила ужин при свечах, хотя ненавидишь готовить. В тот вечер я осознал, насколько ты готова идти навстречу нашим чувствам.",
+                image: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "31 Декабря 2023",
+                title: "Встречаем Новый год вместе",
+                description: "Бой курантов, искры в твоих глазах, первый поцелуй нового года. Мы загадали желания, и я знаю, что мое уже сбылось — ты рядом.",
+                image: "https://images.unsplash.com/photo-1543083115-638c32cd3d58?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            },
+            {
+                date: "14 Февраля 2024",
+                title: "Годовщина знакомства",
+                description: "Ровно год с того дня, как наши сердца нашли друг друга. С каждым днем я люблю тебя все больше, моя дорогая.",
+                image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80"
+            }
+        ];
+
+        // Элементы DOM
+        const hero = document.getElementById('hero');
+        const gallery = document.getElementById('gallery');
+        const startBtn = document.getElementById('startBtn');
+        const storyCards = document.getElementById('storyCards');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const backHome = document.getElementById('backHome');
+        const heartsBg = document.getElementById('heartsBg');
+        const footer = document.querySelector('.footer');
+
+        let currentCard = 0;
+
+        // Создаем сердечки на фоне
+        function createHearts() {
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤';
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.top = `${Math.random() * 100}%`;
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                heart.style.fontSize = `${Math.random() * 20 + 15}px`;
+                heart.style.opacity = `${Math.random() * 0.3 + 0.1}`;
+                heartsBg.appendChild(heart);
+            }
+        }
+
+        // Генерация карточек истории
+        function generateStoryCards() {
+            loveStory.forEach((story, index) => {
+                const card = document.createElement('div');
+                card.classList.add('story-card');
+                if (index === 0) card.classList.add('visible');
+                
+                card.innerHTML = `
+                    <div class="photo-container">
+                        <img src="${story.image}" alt="${story.title}">
+                        <div class="photo-date">${story.date}</div>
+                    </div>
+                    <div class="story-content">
+                        <h3>${story.title}</h3>
+                        <p>${story.description}</p>
+                    </div>
+                `;
+                storyCards.appendChild(card);
+            });
+        }
+
+        // Показать карточку
+        function showCard(index) {
+            const cards = document.querySelectorAll('.story-card');
+            cards.forEach(card => card.classList.remove('visible'));
+            
+            if (cards[index]) {
+                cards[index].classList.add('visible');
+                cards[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            updateProgress(index);
+        }
+
+        // Обновление прогресс-бара
+        function updateProgress(index) {
+            const progress = ((index + 1) / loveStory.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Инициализация
+        function init() {
+            createHearts();
+            generateStoryCards();
+            
+            // Показываем первую карточку
+            setTimeout(() => {
+                showCard(0);
+            }, 500);
+        }
+
+        // Обработчики событий
+        startBtn.addEventListener('click', () => {
+            hero.style.display = 'none';
+            gallery.style.display = 'block';
+            progressContainer.style.display = 'block';
+            backHome.style.display = 'flex';
+            footer.style.display = 'block';
+            
+            // Плавный скролл к первой карточке
+            setTimeout(() => {
+                document.querySelector('.story-card').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+            }, 300);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentCard > 0) {
+                currentCard--;
+                showCard(currentCard);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentCard < loveStory.length - 1) {
+                currentCard++;
+                showCard(currentCard);
+            }
+        });
+
+        backHome.addEventListener('click', () => {
+            hero.style.display = 'flex';
+            gallery.style.display = 'none';
+            progressContainer.style.display = 'none';
+            backHome.style.display = 'none';
+            footer.style.display = 'none';
+            
+            // Возвращаемся к началу
+            currentCard = 0;
+            showCard(currentCard);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Прокрутка колесиком мыши
+        window.addEventListener('wheel', (e) => {
+            if (gallery.style.display === 'block') {
+                if (e.deltaY > 0 && currentCard < loveStory.length - 1) {
+                    currentCard++;
+                    showCard(currentCard);
+                } else if (e.deltaY < 0 && currentCard > 0) {
+                    currentCard--;
+                    showCard(currentCard);
+                }
+            }
+        });
+
+        // Клавиши навигации
+        document.addEventListener('keydown', (e) => {
+            if (gallery.style.display === 'block') {
+                if (e.key === 'ArrowRight' && currentCard < loveStory.length - 1) {
+                    currentCard++;
+                    showCard(currentCard);
+                } else if (e.key === 'ArrowLeft' && currentCard > 0) {
+                    currentCard--;
+                    showCard(currentCard);
+                } else if (e.key === 'Escape') {
+                    backHome.click();
+                }
+            }
+        });
+
+        // Запускаем при загрузке
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
